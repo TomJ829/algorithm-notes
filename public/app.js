@@ -13,6 +13,7 @@ let username = null;
 let folderId = null; // 지금 있는 폴더. null이면 맨 위
 let file = null; // 지금 연 파일 { id, folderId, name, content, updatedAt }
 let draft = null; // 편집 중인 내용. null이면 편집 중이 아님
+let mode = "preview"; // 파일을 보는 방식: preview, edit(노션식), source(마크다운)
 let running = false; // AI가 답을 쓰는 중인지
 let visit = 0; // 화면을 옮길 때마다 증가. 늦게 도착한 응답이 새 화면을 덮어쓰지 않게 합니다.
 
@@ -197,6 +198,7 @@ $("logout").addEventListener("click", async () => {
   setTree({ folders: [], files: [] });
   clearChat();
   clearSolve();
+  blockEditor?.then((editor) => editor.open(""), () => {});
   for (const id of ["tree", "entries", "preview", "folder-path", "file-path"]) $(id).replaceChildren();
   for (const id of ["new-question", "follow-question", "editor", "search"]) $(id).value = "";
   history.replaceState(null, "", "#/");
@@ -320,16 +322,42 @@ async function openFile(id, { edit = false, note = "", failed = false, keepScrol
   setStatus("status", note, failed);
 }
 
-/** 미리보기와 편집을 오갑니다. 저장하기 전에도 미리보기로 확인할 수 있습니다. */
-function setMode(mode) {
-  const editing = mode === "edit";
-  if (editing && draft === null) $("editor").value = draft = file.content;
-  $("tab-edit").setAttribute("aria-pressed", editing);
-  $("tab-preview").setAttribute("aria-pressed", !editing);
-  $("editor").hidden = !editing;
+// 편집기는 처음 쓸 때 불러옵니다. 못 불러와도 나머지 기능과 마크다운 편집은 그대로 쓸 수 있습니다.
+let blockEditor;
+const loadBlockEditor = () =>
+  (blockEditor ??= import("./editor.js").then(({ createEditor }) => createEditor($("blocks"), (markdown) => (draft = markdown))));
+
+async function openBlocks() {
+  const current = visit;
+  const waiting = () => current === visit && mode === "edit";
+  try {
+    const editor = await loadBlockEditor();
+    if (!waiting()) return;
+    editor.open(draft);
+    $("blocks").hidden = false;
+    editor.focus();
+  } catch (error) {
+    console.error(error);
+    if (!waiting()) return;
+    setMode("source");
+    setStatus("status", "편집기를 불러오지 못해 마크다운으로 열었어요. start.bat을 다시 실행해 주세요.", true);
+  }
+}
+
+/** 미리보기, 편집, 마크다운을 오갑니다. 저장하기 전에도 미리보기로 확인할 수 있습니다. */
+function setMode(next) {
+  mode = next;
+  const editing = mode !== "preview";
+  if (editing) draft ??= file.content;
+  for (const name of ["preview", "edit", "source"]) $(`tab-${name}`).setAttribute("aria-pressed", name === mode);
+  $("editor").hidden = mode !== "source";
   $("preview").hidden = editing;
-  if (editing) $("editor").focus();
-  else if (!isDirty()) draft = null;
+  $("blocks").hidden = true; // 내용을 다 채운 뒤 openBlocks에서 보여줍니다.
+  if (mode === "edit") openBlocks();
+  else if (mode === "source") {
+    $("editor").value = draft;
+    $("editor").focus();
+  } else if (!isDirty()) draft = null;
   if (!editing) {
     const content = draft ?? file.content;
     if (content.trim()) render($("preview"), content);
@@ -339,7 +367,8 @@ function setMode(mode) {
   $("follow-form").hidden = $("view-tools").hidden = draft !== null;
 }
 $("tab-preview").addEventListener("click", () => setMode("preview"));
-$("tab-edit").addEventListener("click", () => setMode("edit"));
+$("tab-edit").addEventListener("click", () => mode !== "edit" && setMode("edit"));
+$("tab-source").addEventListener("click", () => mode !== "source" && setMode("source"));
 $("editor").addEventListener("input", () => (draft = $("editor").value));
 
 $("cancel").addEventListener("click", () => {
@@ -644,7 +673,7 @@ async function ask(question, solve) {
     $("file-date").textContent = "";
     $("preview").replaceChildren();
     $("preview").hidden = false;
-    $("editor").hidden = true;
+    $("editor").hidden = $("blocks").hidden = true;
   }
   $("file-bar").hidden = true;
   $("follow-form").hidden = false;

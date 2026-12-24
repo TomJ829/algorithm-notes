@@ -17,6 +17,12 @@ app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path("public")));
 app.use("/vendor/marked.js", express.static(path("node_modules/marked/lib/marked.esm.js")));
 app.use("/vendor/purify.js", express.static(path("node_modules/dompurify/dist/purify.es.mjs")));
+// 노션식 편집기(ProseMirror). 브라우저는 index.html의 importmap을 보고 찾습니다.
+for (const name of ["model", "state", "view", "transform", "commands", "keymap", "inputrules", "history", "schema-list", "tables", "markdown", "dropcursor", "gapcursor"])
+  app.use(`/vendor/prosemirror-${name}.js`, express.static(path(`node_modules/prosemirror-${name}/dist/index.js`)));
+app.use("/vendor/orderedmap.js", express.static(path("node_modules/orderedmap/dist/index.js")));
+app.use("/vendor/rope-sequence.js", express.static(path("node_modules/rope-sequence/dist/index.js")));
+app.use("/vendor/w3c-keyname.js", express.static(path("node_modules/w3c-keyname/index.js")));
 
 app.use("/api/auth", authRouter);
 app.get("/api/tree", requireUser, treeHandler);

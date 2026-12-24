@@ -5,6 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>알고리즘 노트</title>
   <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "prosemirror-model": "/vendor/prosemirror-model.js",
+      "prosemirror-state": "/vendor/prosemirror-state.js",
+      "prosemirror-view": "/vendor/prosemirror-view.js",
+      "prosemirror-transform": "/vendor/prosemirror-transform.js",
+      "prosemirror-commands": "/vendor/prosemirror-commands.js",
+      "prosemirror-keymap": "/vendor/prosemirror-keymap.js",
+      "prosemirror-inputrules": "/vendor/prosemirror-inputrules.js",
+      "prosemirror-history": "/vendor/prosemirror-history.js",
+      "prosemirror-schema-list": "/vendor/prosemirror-schema-list.js",
+      "prosemirror-tables": "/vendor/prosemirror-tables.js",
+      "prosemirror-markdown": "/vendor/prosemirror-markdown.js",
+      "prosemirror-dropcursor": "/vendor/prosemirror-dropcursor.js",
+      "prosemirror-gapcursor": "/vendor/prosemirror-gapcursor.js",
+      "orderedmap": "/vendor/orderedmap.js",
+      "rope-sequence": "/vendor/rope-sequence.js",
+      "w3c-keyname": "/vendor/w3c-keyname.js",
+      "markdown-it": "/no-markdown-it.js"
+    }
+  }
+  </script>
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -127,6 +150,7 @@
             <div id="tabs" role="group" aria-label="보기 방식">
               <button id="tab-preview" type="button" aria-pressed="true">미리보기</button>
               <button id="tab-edit" type="button" aria-pressed="false">편집</button>
+              <button id="tab-source" type="button" aria-pressed="false">마크다운</button>
             </div>
             <div class="tools">
               <span id="edit-tools" hidden>
@@ -142,7 +166,8 @@
             </div>
           </div>
           <article id="preview" class="answer"></article>
-          <textarea id="editor" aria-label="파일 내용" spellcheck="false" hidden
+          <div id="blocks" hidden></div>
+          <textarea id="editor" aria-label="파일 내용 (마크다운)" spellcheck="false" hidden
             placeholder="# 제목&#10;&#10;여기에 기록하세요. 마크다운을 쓸 수 있어요.&#10;&#10;- 목록&#10;- **굵게**&#10;&#10;```python&#10;print(&quot;코드&quot;)&#10;```"></textarea>
         </div>
         <p id="status" role="status"></p>

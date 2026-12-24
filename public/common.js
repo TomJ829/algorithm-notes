@@ -43,8 +43,9 @@ DOMPurify.addHook("afterSanitizeAttributes", (node) => {
   if (!/^\/api\/images\/[\w-]+$/.test(node.getAttribute("src") ?? "")) node.remove();
 });
 const CLEAN = { FORBID_TAGS: ["style", "form", "picture", "source", "svg", "video", "audio"], FORBID_ATTR: ["style"] };
+export const clean = (html) => DOMPurify.sanitize(html, CLEAN);
 export function render(element, markdown) {
-  element.innerHTML = DOMPurify.sanitize(marked.parse(markdown), CLEAN);
+  element.innerHTML = clean(marked.parse(markdown));
   const card = readCard(markdown);
   if (!card) return;
   const heading = [...element.querySelectorAll("h2")].find((item) => `## ${item.textContent.trim()}` === HEADING);
