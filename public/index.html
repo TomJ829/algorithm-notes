@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>알고리즘 노트</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div id="brand">
+      <button id="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar" hidden>폴더</button>
+      <a id="home" href="#/">알고리즘 노트</a>
+    </div>
+    <div id="account" hidden>
+      <button id="chat-toggle" type="button" aria-expanded="false" aria-controls="chat">챗봇</button>
+      <span id="username"></span>
+      <button id="logout" type="button">로그아웃</button>
+    </div>
+  </header>
+
+  <div id="layout">
+    <nav id="sidebar" aria-label="폴더와 파일" hidden>
+      <div id="tree-tools">
+        <button id="tree-new-folder" type="button">+ 폴더</button>
+        <button id="tree-new-file" type="button">+ 파일</button>
+      </div>
+      <input id="search" type="search" placeholder="이름으로 찾기" aria-label="이름으로 찾기">
+      <div id="tree" data-drop=""></div>
+    </nav>
+
+    <main>
+      <!-- 서버 없이 이 파일을 직접 열면 app.js가 실행되지 않아 이 안내가 그대로 남습니다. -->
+      <section id="loading" class="narrow">
+        <h1>불러오는 중이에요</h1>
+        <p class="muted">이 화면이 계속 보이면 서버가 꺼져 있는 것입니다. 프로젝트 폴더의 start.bat을 실행한 뒤 <a href="http://localhost:3000">http://localhost:3000</a> 으로 접속해 주세요.</p>
+      </section>
+
+      <section id="login" class="narrow" hidden>
+        <h1 id="login-title">로그인</h1>
+        <p id="login-description" class="muted"></p>
+        <form id="login-form">
+          <label>아이디
+            <input id="login-username" autocomplete="username" autocapitalize="none" maxlength="20" required>
+          </label>
+          <label>비밀번호
+            <input id="login-password" type="password" autocomplete="current-password" maxlength="200" required>
+          </label>
+          <p id="login-error" class="error" role="alert"></p>
+          <button id="login-submit" class="primary" type="submit">로그인</button>
+        </form>
+        <button id="login-switch" class="link" type="button"></button>
+      </section>
+
+      <section id="folder" hidden>
+        <div class="path-bar">
+          <h1 id="folder-path" class="path"></h1>
+          <div class="tools">
+            <button id="new-folder" type="button">새 폴더</button>
+            <button id="new-file" type="button">새 파일</button>
+            <button id="new-solve" type="button">문제 풀이</button>
+            <button id="folder-edit" type="button">이름·위치</button>
+            <button id="folder-delete" type="button">삭제</button>
+          </div>
+        </div>
+        <form id="new-form" class="ask">
+          <label for="new-question" class="sr-only">AI에게 묻기</label>
+          <textarea id="new-question" rows="1" maxlength="2000" placeholder="알고리즘을 물어보면 설명이 이 폴더에 파일로 저장돼요"></textarea>
+          <button class="primary" type="submit">설명 듣기</button>
+        </form>
+        <p id="folder-status" role="status"></p>
+        <div id="entry-box" class="box" data-drop="">
+          <ul id="entries"></ul>
+          <p id="empty" class="muted" hidden></p>
+        </div>
+      </section>
+
+      <section id="solve" hidden>
+        <div class="path-bar"><h1 id="solve-path" class="path"></h1></div>
+        <form id="solve-form">
+          <div>
+            <h2>1. 문제</h2>
+            <div id="solve-drop">
+              <ul id="solve-images"></ul>
+              <p class="muted">문제 이미지를 끌어다 놓거나, 화면을 캡처한 뒤 Ctrl+V로 붙여넣으세요.</p>
+              <button id="solve-pick" type="button">이미지 고르기</button>
+              <input id="solve-file" type="file" accept="image/*" multiple hidden>
+            </div>
+            <label>문제 설명 <span class="muted">(선택) 이미지에 없는 내용이나 궁금한 점</span>
+              <textarea id="solve-note" rows="2" maxlength="3000"></textarea>
+            </label>
+          </div>
+          <div>
+            <div id="solve-code-head">
+              <h2 id="solve-code-title">2. 내가 쓴 코드</h2>
+              <select id="solve-language" aria-label="코드 언어">
+                <option value="python">Python</option>
+                <option value="java">Java</option>
+                <option value="cpp">C++</option>
+                <option value="c">C</option>
+                <option value="javascript">JavaScript</option>
+              </select>
+            </div>
+            <textarea id="solve-code" rows="16" maxlength="30000" spellcheck="false" autocapitalize="none" autocomplete="off" aria-labelledby="solve-code-title" placeholder="여기에 코드를 쓰거나 붙여넣으세요"></textarea>
+          </div>
+          <p id="solve-status" role="status"></p>
+          <div class="actions">
+            <button id="solve-cancel" type="button">취소</button>
+            <button id="solve-submit" class="primary" type="submit">코드 봐 주세요</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="file" hidden>
+        <div class="path-bar">
+          <p id="file-path" class="path"></p>
+          <time id="file-date" class="muted"></time>
+        </div>
+        <div class="box">
+          <div id="file-bar">
+            <div id="tabs" role="group" aria-label="보기 방식">
+              <button id="tab-preview" type="button" aria-pressed="true">미리보기</button>
+              <button id="tab-edit" type="button" aria-pressed="false">편집</button>
+            </div>
+            <div class="tools">
+              <span id="edit-tools" hidden>
+                <button id="cancel" type="button">취소</button>
+                <button id="save" class="primary" type="button">저장</button>
+              </span>
+              <span id="view-tools">
+                <button id="summarize" type="button">요약</button>
+                <button id="save-pdf" type="button">PDF로 저장</button>
+                <button id="file-edit" type="button">이름·위치</button>
+                <button id="file-delete" type="button">삭제</button>
+              </span>
+            </div>
+          </div>
+          <article id="preview" class="answer"></article>
+          <textarea id="editor" aria-label="파일 내용" spellcheck="false" hidden
+            placeholder="# 제목&#10;&#10;여기에 기록하세요. 마크다운을 쓸 수 있어요.&#10;&#10;- 목록&#10;- **굵게**&#10;&#10;```python&#10;print(&quot;코드&quot;)&#10;```"></textarea>
+        </div>
+        <p id="status" role="status"></p>
+        <form id="follow-form" class="ask">
+          <label for="follow-question" class="sr-only">이 파일에 대해 AI에게 묻기</label>
+          <textarea id="follow-question" rows="1" maxlength="2000" placeholder="이 파일에 대해 물어보면 답이 파일 끝에 추가돼요"></textarea>
+          <button id="follow-submit" class="primary" type="submit">질문하기</button>
+        </form>
+      </section>
+    </main>
+
+    <aside id="chat" aria-labelledby="chat-title" hidden>
+      <div id="chat-resize" role="separator" aria-orientation="vertical" aria-label="챗봇 너비 조절" tabindex="0" title="끌어서 너비 조절"></div>
+      <div id="chat-head">
+        <div>
+          <h2 id="chat-title"></h2>
+          <p id="chat-info" class="muted"></p>
+        </div>
+        <div id="chat-buttons">
+          <button id="chat-popout" type="button" title="챗봇을 새 창으로 띄우기">새 창</button>
+          <button id="chat-close" type="button" aria-label="챗봇 닫기">닫기</button>
+        </div>
+      </div>
+      <div id="chat-log" tabindex="0" aria-label="대화 내용"></div>
+      <div id="chat-offer" role="status" hidden>
+        <p>지금까지 나눈 대화를 정리해서 올릴까요?</p>
+        <div class="actions">
+          <button id="offer-no" type="button">더 질문할게요</button>
+          <button id="offer-yes" class="primary" type="button">정리해서 올리기</button>
+        </div>
+      </div>
+      <p id="chat-status" role="status"></p>
+      <form id="chat-form" class="ask">
+        <label for="chat-question" class="sr-only">챗봇에게 질문</label>
+        <textarea id="chat-question" rows="1" maxlength="2000" placeholder="이 폴더에 대해 물어보세요"></textarea>
+        <button id="chat-submit" class="primary" type="submit">보내기</button>
+      </form>
+      <div id="chat-tools">
+        <button id="chat-publish" class="link" type="button">정리해서 올리기</button>
+        <button id="chat-code" class="link" type="button" hidden>코드 설명</button>
+        <button id="chat-clear" class="link" type="button">대화 지우기</button>
+      </div>
+    </aside>
+  </div>
+
+  <dialog id="name-dialog" aria-labelledby="name-title">
+    <form id="name-form">
+      <h2 id="name-title"></h2>
+      <label>이름 <input id="name-input" maxlength="80" autocomplete="off" required></label>
+      <label>위치 <select id="name-place"></select></label>
+      <p id="name-error" class="error" role="alert"></p>
+      <div class="actions">
+        <button id="name-cancel" type="button">취소</button>
+        <button id="name-submit" class="primary" type="submit"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="same-dialog" aria-labelledby="same-title" aria-describedby="same-text">
+    <form method="dialog">
+      <h2 id="same-title">이름이 같은 파일이나 폴더가 있습니다</h2>
+      <p id="same-text"></p>
+      <div class="actions"><button class="primary" autofocus>확인</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="delete-dialog" aria-labelledby="delete-title">
+    <form method="dialog">
+      <h2 id="delete-title"></h2>
+      <p id="delete-text"></p>
+      <div class="actions">
+        <button value="cancel" autofocus>취소</button>
+        <button value="delete" class="danger">삭제</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

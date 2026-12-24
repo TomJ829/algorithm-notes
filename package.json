@@ -1,0 +1,20 @@
+{
+  "name": "algorithm-explainer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "알고리즘 개념을 설명해 주는 AI 에이전트",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server.js"
+  },
+  "dependencies": {
+    "dompurify": "^3.5.2",
+    "express": "^5.3.0",
+    "marked": "^18.4.2"
+  },
+  "license": "MIT"
+}
