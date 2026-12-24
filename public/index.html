@@ -10,7 +10,6 @@
 <body>
   <header>
     <div id="brand">
-      <button id="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar" hidden>폴더</button>
       <a id="home" href="#/">알고리즘 노트</a>
     </div>
     <div id="account" hidden>
@@ -21,6 +20,12 @@
   </header>
 
   <div id="layout">
+    <div id="rail" hidden>
+      <button id="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="폴더 목록">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h7l5 5v9H8z"/><path d="M15 3v5h5"/><path d="M8 7H4v14h11v-4"/></svg>
+      </button>
+    </div>
+
     <nav id="sidebar" aria-label="폴더와 파일" hidden>
       <div id="tree-tools">
         <button id="tree-new-folder" type="button">+ 폴더</button>

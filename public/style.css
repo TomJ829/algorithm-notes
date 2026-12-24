@@ -67,11 +67,27 @@ input, textarea { background: var(--surface); border: 1px solid var(--line); bor
 }
 .ask button { min-height: 48px; flex: none; }
 
+/* 맨 왼쪽 아이콘 줄. 아이콘을 누르면 폴더 트리를 접고 펼칩니다. */
+body { --side: 338px; } /* 아이콘 줄 48px + 폴더 트리 290px */
+body.tree-closed { --side: 48px; }
+#rail {
+  flex: none; width: 48px; border-right: 1px solid var(--line);
+  position: sticky; top: 0; height: calc(100dvh - 65px);
+}
+#menu-toggle {
+  display: grid; place-items: center; width: 100%; height: 48px; padding: 0;
+  border: 0; border-radius: 0; background: none; color: var(--muted);
+}
+#menu-toggle:hover, #menu-toggle[aria-expanded="true"] { color: var(--ink); }
+#menu-toggle[aria-expanded="true"] { box-shadow: inset 2px 0 var(--accent); }
+#menu-toggle:focus-visible { outline-offset: -2px; }
+
 /* 왼쪽 폴더 트리 */
 #sidebar {
   flex: none; width: 290px; padding: 16px 12px 32px; border-right: 1px solid var(--line);
   position: sticky; top: 0; max-height: 100dvh; overflow-y: auto;
 }
+.tree-closed #sidebar { display: none; }
 #tree-tools { display: flex; gap: 8px; }
 #tree-tools button { flex: 1; min-height: 38px; padding: 4px 8px; font-size: .95rem; }
 #search { width: 100%; min-height: 38px; margin: 8px 0 12px; padding: 5px 12px; font-size: .95rem; }
@@ -92,11 +108,10 @@ input, textarea { background: var(--surface); border: 1px solid var(--line); bor
 .toggle[aria-expanded="true"] .icon { transform: rotate(90deg); }
 .icon { flex: none; display: inline-flex; color: var(--muted); }
 .toggle .icon { justify-content: center; width: 100%; }
-#menu-toggle { display: none; }
 
 /* 폴더 챗봇 */
 #chat {
-  flex: none; width: max(320px, min(var(--chat-width, 380px), 100vw - 650px)); display: flex; flex-direction: column; border-left: 1px solid var(--line);
+  flex: none; width: max(320px, min(var(--chat-width, 380px), 100vw - 360px - var(--side))); display: flex; flex-direction: column; border-left: 1px solid var(--line);
   position: sticky; top: 0; height: calc(100dvh - 65px);
 }
 #chat-toggle[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
@@ -107,7 +122,7 @@ input, textarea { background: var(--surface); border: 1px solid var(--line); bor
 #chat-buttons button { min-height: 36px; padding: 2px 12px; font-size: .9rem; white-space: nowrap; }
 #chat-resize { position: absolute; z-index: 1; inset: 0 auto 0 -5px; width: 10px; cursor: col-resize; touch-action: none; }
 #chat-resize:hover, #chat-resize:active { background: linear-gradient(var(--accent) 0 0) 50% / 2px 100% no-repeat; }
-.chat-window.signed-in :is(header, #sidebar, main), .chat-window #chat-popout, .chat-window #chat-resize { display: none !important; }
+.chat-window.signed-in :is(header, #rail, #sidebar, main), .chat-window #chat-popout, .chat-window #chat-resize { display: none !important; }
 .chat-window.signed-in #chat { position: static; width: 100%; height: 100dvh; border: 0; }
 .chat-window #chat > * { width: 100%; max-width: 860px; margin-inline: auto; }
 .chat-window #chat-log { font-size: 1rem; }
@@ -269,12 +284,10 @@ dialog h2 { font-size: 1.2rem; margin: 0; overflow-wrap: anywhere; }
   header button { padding-inline: 10px; }
   #username { max-width: 80px; overflow: hidden; text-overflow: ellipsis; }
   .signed-in main { padding-inline: 16px; }
-  #layout { flex-direction: column; }
-  #tree { min-height: 0; }
   #chat-popout, #chat-resize { display: none; }
   #chat { position: fixed; inset: 0; z-index: 1; width: auto; height: auto; border: 0; background: var(--bg); }
-  #menu-toggle { display: block; }
-  #sidebar { display: none; position: static; width: auto; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); }
+  /* 좁은 화면에서는 본문을 밀지 않고 그 위에 겹쳐서 펼칩니다. */
+  #sidebar { --width: min(290px, 100vw - 48px); display: none; width: var(--width); margin-right: calc(-1 * var(--width)); z-index: 1; background: var(--bg); }
   .menu-open #sidebar { display: block; }
   #tree a, .toggle, #tree-tools button, .tools button, #tabs button { min-height: 44px; }
   #preview { padding: 20px 16px 28px; }
@@ -296,7 +309,7 @@ dialog h2 { font-size: 1.2rem; margin: 0; overflow-wrap: anywhere; }
   body { font-size: 11pt; line-height: 1.65; }
   body, #layout, main, #file { display: block; min-height: 0; max-width: none; }
   main, .signed-in main { padding: 0; }
-  header, #sidebar, .menu-open #sidebar, #chat, .path-bar, #file-bar, #status, #follow-form, dialog { display: none; }
+  header, #rail, #sidebar, .menu-open #sidebar, #chat, .path-bar, #file-bar, #status, #follow-form, dialog { display: none; }
   #file, #preview { padding: 0; }
   .box { border: 0; }
   .answer h1 { font-size: 20pt; }
