@@ -1,4 +1,5 @@
-name: Claude Code
+# 이슈나 PR에 @claude 를 적으면 Claude가 한국어로 답합니다.
+name: Claude 호출
 
 on:
   issue_comment:
@@ -23,28 +24,23 @@ jobs:
       pull-requests: read
       issues: read
       id-token: write
-      actions: read # Required for Claude to read CI results on PRs
+      actions: read # PR의 CI 결과를 읽는 데 필요합니다.
     steps:
-      - name: Checkout repository
+      - name: 저장소 가져오기
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
 
-      - name: Run Claude Code
+      - name: Claude 실행
         id: claude
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
 
-          # This is an optional setting that allows Claude to read CI results on PRs
+          # Claude가 PR의 CI 결과를 읽을 수 있게 합니다.
           additional_permissions: |
             actions: read
 
-          # Optional: Give a custom prompt to Claude. If this is not specified, Claude will perform the instructions specified in the comment that tagged it.
-          # prompt: 'Update the pull request description to include a summary of changes.'
-
-          # Optional: Add claude_args to customize behavior and configuration
-          # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
-          # or https://code.claude.com/docs/en/cli-reference for available options
-          # claude_args: '--allowed-tools Bash(gh pr *)'
-
+          # 다른 옵션: https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
+          claude_args: |
+            --append-system-prompt "모든 댓글, 리뷰, 진행 상황, 요약, PR 제목과 설명을 한국어로 작성하세요. 코드, 식별자, 파일 경로, 명령어, 오류 메시지는 원문 그대로 두세요."
