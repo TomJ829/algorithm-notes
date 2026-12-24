@@ -24,9 +24,9 @@ onSignedOut(() => {
 
 function show(view, title) {
   for (const id of VIEWS) $(id).hidden = id !== view;
-  $("account").hidden = $("sidebar").hidden = $("menu-toggle").hidden = !username;
+  $("account").hidden = $("sidebar").hidden = $("rail").hidden = !username;
   document.body.classList.toggle("signed-in", Boolean(username));
-  openMenu(false);
+  if (narrow.matches) openMenu(false);
   $("username").textContent = username ?? "";
   if (!username) $("chat").hidden = true;
   document.title = title ? `${title} · 알고리즘 노트` : "알고리즘 노트";
@@ -76,11 +76,40 @@ async function openChatWindow() {
 if (chatWindow) document.body.classList.add("chat-window");
 
 // ── 왼쪽 트리 ──
+// 넓은 화면에서는 접은 상태를 기억합니다. 좁은 화면에서는 본문 위에 겹쳐 펼치고, 다른 곳으로 옮기면 접습니다.
+const narrow = matchMedia("(max-width: 800px)");
+
 function openMenu(open) {
-  document.body.classList.toggle("menu-open", open);
+  document.body.classList.toggle("menu-open", narrow.matches && open);
+  if (!narrow.matches) document.body.classList.toggle("tree-closed", !open);
   $("menu-toggle").setAttribute("aria-expanded", open);
 }
-$("menu-toggle").addEventListener("click", () => openMenu(!document.body.classList.contains("menu-open")));
+// 창을 나란히 두고 한쪽만 접을 수 있게 창마다 기억하고, 새로 연 창은 마지막 상태를 따릅니다.
+function wasTreeOpen() {
+  try {
+    return (sessionStorage.getItem("tree-open") ?? localStorage.getItem("tree-open")) !== "0";
+  } catch {
+    return true;
+  }
+}
+const resetMenu = () => openMenu(!narrow.matches && !document.body.classList.contains("tree-closed"));
+
+$("menu-toggle").addEventListener("click", () => {
+  const open = $("menu-toggle").getAttribute("aria-expanded") !== "true";
+  openMenu(open);
+  if (narrow.matches) return;
+  try {
+    for (const storage of [sessionStorage, localStorage]) storage.setItem("tree-open", open ? "1" : "0");
+  } catch {
+    // 저장이 막힌 브라우저에서는 접은 상태만 기억하지 못합니다.
+  }
+});
+document.querySelector("main").addEventListener("click", () => {
+  if (narrow.matches) openMenu(false);
+});
+narrow.addEventListener("change", resetMenu);
+document.body.classList.toggle("tree-closed", !wasTreeOpen());
+resetMenu();
 
 const redrawTree = () => drawTree($("tree"), file?.id ?? folderId, $("search").value);
 $("search").addEventListener("input", redrawTree);
