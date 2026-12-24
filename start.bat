@@ -15,8 +15,9 @@ if not exist node_modules (
   )
 )
 if not exist .env copy .env.example .env >nul
-rem Stop the previous server (node.exe listening on 127.0.0.1:3000) so the new version can start.
-for /f "tokens=5" %%p in ('netstat -ano ^| findstr /R /C:"127\.0\.0\.1:3000 .*LISTENING"') do taskkill /F /FI "PID eq %%p" /FI "IMAGENAME eq node.exe" >nul 2>nul
-start "" /b cmd /c "timeout /t 2 /nobreak >nul & start http://localhost:3000"
+rem Open the port written in .env (default 3000). If it is already in use, server.js explains what to do.
+set "APP_PORT=3000"
+for /f "tokens=2 delims== " %%p in ('findstr /B /C:"PORT=" .env 2^>nul') do set "APP_PORT=%%p"
+start "" /b cmd /c "timeout /t 2 /nobreak >nul & start http://localhost:%APP_PORT%"
 call npm start
 pause

@@ -249,12 +249,13 @@ export async function* explain(messages, signal, given = {}) {
       restingUntil.set(model, Date.now() + (error.rest ?? REST_TIME));
 
       // Claude는 이번 답에서 한 번만 써 봅니다. Gemini의 키나 요청 자체가 문제면 Gemini는 더 시도하지 않습니다.
-      const permanent = error.invalidKey || [400, 401, 403, 404].includes(error.status);
+      const permanent = error.invalidKey || [400, 401, 403].includes(error.status);
       if (isClaude) models = models.filter((name) => name !== CLAUDE);
       else if (permanent && error === firstError) {
         models = models.slice(turn).filter((name) => name === CLAUDE);
         turn = 0;
-      } else turn++;
+      } else if (error.status === 404) models = models.filter((name) => name !== model); // 없어진 모델만 빼고 다음 모델을 씁니다.
+      else turn++;
       if (failures >= MAX_FAILURES || !models.length) throw firstError ?? error;
 
       options.onRetry?.({
