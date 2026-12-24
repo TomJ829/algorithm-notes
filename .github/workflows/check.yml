@@ -1,0 +1,41 @@
+# main에 푸시할 때마다 코드를 검사합니다. 결과는 저장소의 Actions 탭에서 볼 수 있습니다.
+name: 코드 검사
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # Actions 탭에서 직접 실행할 수도 있습니다.
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: 비밀 정보
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: .env, 데이터베이스, API 키가 올라왔는지 확인
+        run: bash .github/check-secrets.sh
+
+  test:
+    name: 테스트 (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22.13.0", "24"] # README에 적은 최소 버전과 최신 LTS
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - name: 패키지 설치
+        run: npm ci
+      - name: 문법 검사
+        run: git ls-files -z '*.js' | xargs -0 -n1 node --check
+      - name: 기능 테스트
+        run: npm test
