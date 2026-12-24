@@ -216,6 +216,46 @@ body.tree-closed { --side: 48px; }
   display: block; width: 100%; min-height: 60vh; padding: 20px 24px; resize: vertical; field-sizing: content;
   border: 0; border-radius: 0 0 8px 8px; background: var(--bg); font: .95rem/1.7 var(--mono); tab-size: 4;
 }
+
+/* 노션식 편집기 */
+#blocks { position: relative; }
+.ProseMirror {
+  position: relative; min-height: 60vh; padding: 28px 40px 80px; outline: none; cursor: text;
+  white-space: pre-wrap; word-wrap: break-word; font-variant-ligatures: none;
+}
+.ProseMirror > :first-child { margin-top: 0 !important; }
+.ProseMirror pre { white-space: pre; }
+.ProseMirror img { display: inline-block; }
+.ProseMirror li { position: relative; }
+.ProseMirror :is(ul, ol)[data-tight] > li > p, .ProseMirror :is(ul, ol)[data-tight] > li > div > p { margin: 0; }
+.ProseMirror :is(th, td) p { margin: 0; }
+.ProseMirror [data-placeholder]::before { content: attr(data-placeholder); float: left; height: 0; color: var(--muted); opacity: .75; pointer-events: none; font-weight: 400; }
+.ProseMirror .ProseMirror-selectednode { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ProseMirror .selectedCell { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.ProseMirror-hideselection *::selection { background: transparent; }
+.ProseMirror-separator { display: inline !important; border: 0 !important; margin: 0 !important; }
+.ProseMirror-gapcursor { display: none; position: absolute; pointer-events: none; }
+.ProseMirror-gapcursor::after { content: ""; display: block; position: absolute; top: -2px; width: 24px; border-top: 2px solid var(--ink); }
+.ProseMirror-focused .ProseMirror-gapcursor { display: block; }
+.ProseMirror .todo { list-style: none; display: flex; gap: 8px; margin-left: -1.4em; }
+.ProseMirror .todo > div { flex: 1; min-width: 0; }
+.todo > input { flex: none; width: 17px; height: 17px; min-height: 0; margin: .4em 0 0; accent-color: var(--accent); cursor: pointer; }
+.todo.done > div > p:first-child { color: var(--muted); text-decoration: line-through; }
+.code-block { position: relative; }
+.code-block select { position: absolute; z-index: 1; top: 6px; right: 6px; min-height: 30px; padding: 2px 6px; font-size: .85rem; color: var(--muted); }
+.answer .code-block pre { padding-top: 42px; }
+.answer pre.raw { border-style: dashed; white-space: pre-wrap; font-family: var(--mono); font-size: .9em; }
+.answer pre.raw::before { content: "마크다운 원문"; display: block; margin-bottom: 6px; color: var(--muted); font: .85rem/1.4 Pretendard, "Malgun Gothic", sans-serif; }
+#table-tools { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: var(--surface); border-bottom: 1px solid var(--line); }
+#table-tools button { min-height: 34px; padding: 2px 10px; font-size: .9rem; }
+#slash-menu {
+  position: fixed; z-index: 3; width: 270px; max-height: 320px; overflow-y: auto; margin: 0; padding: 6px; list-style: none;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / .25);
+}
+#slash-menu li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 10px; border-radius: 6px; font-size: .95rem; cursor: pointer; }
+#slash-menu li[aria-selected="true"] { background: var(--surface); box-shadow: inset 3px 0 var(--accent); }
+#slash-menu span { color: var(--muted); font: .85rem/2 var(--mono); }
+
 #status { min-height: 1.75em; }
 #follow-form { position: sticky; bottom: 0; margin-top: auto; padding-block: 12px 20px; background: var(--bg); }
 
@@ -291,6 +331,7 @@ dialog h2 { font-size: 1.2rem; margin: 0; overflow-wrap: anywhere; }
   .menu-open #sidebar { display: block; }
   #tree a, .toggle, #tree-tools button, .tools button, #tabs button { min-height: 44px; }
   #preview { padding: 20px 16px 28px; }
+  .ProseMirror { padding: 20px 16px 80px; }
   .card { padding: 16px; }
   .cost { margin-left: 0; }
   .card-rows { grid-template-columns: 1fr; gap: 2px; }
@@ -309,7 +350,7 @@ dialog h2 { font-size: 1.2rem; margin: 0; overflow-wrap: anywhere; }
   body { font-size: 11pt; line-height: 1.65; }
   body, #layout, main, #file { display: block; min-height: 0; max-width: none; }
   main, .signed-in main { padding: 0; }
-  header, #rail, #sidebar, .menu-open #sidebar, #chat, .path-bar, #file-bar, #status, #follow-form, dialog { display: none; }
+  header, #rail, #sidebar, .menu-open #sidebar, #chat, .path-bar, #file-bar, #table-tools, #slash-menu, #status, #follow-form, dialog { display: none; }
   #file, #preview { padding: 0; }
   .box { border: 0; }
   .answer h1 { font-size: 20pt; }

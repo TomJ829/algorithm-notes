@@ -106,6 +106,18 @@ test("로그인하지 않으면 노트를 볼 수 없다", async () => {
   assert.equal((await api("GET", "tree")).status, 401);
 });
 
+test("편집기가 쓰는 모듈을 모두 내려준다", async () => {
+  const page = await (await fetch(base)).text();
+  const { imports } = JSON.parse(page.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]);
+  for (const url of [...Object.values(imports), "/editor.js"]) {
+    const response = await fetch(base + url);
+    assert.equal(response.status, 200, url);
+    assert.match(response.headers.get("content-type"), /javascript/, url);
+    // 모듈이 다시 불러오는 이름도 모두 importmap에 있어야 합니다.
+    for (const [, name] of (await response.text()).matchAll(/^import .*? from ["']([\w-]+)["'];?$/gm)) assert.ok(imports[name], `${url} → ${name}`);
+  }
+});
+
 test("회원가입하고 다시 로그인한다", async () => {
   const user = { username: "tester", password: "password1" };
   assert.equal((await api("POST", "auth/signup", { ...user, password: "short" })).status, 400);

@@ -6,8 +6,12 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-if not exist node_modules (
-  echo First run: installing packages. Please wait...
+set "NEED_INSTALL="
+if not exist node_modules set "NEED_INSTALL=1"
+rem After an update, a newly added package may be missing.
+if not defined NEED_INSTALL call npm ls --depth=0 >nul 2>nul || set "NEED_INSTALL=1"
+if defined NEED_INSTALL (
+  echo Installing packages. Please wait...
   call npm install
   if errorlevel 1 (
     pause
